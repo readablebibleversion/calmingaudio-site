@@ -217,7 +217,7 @@ function footer() {
       </ul>
     </div>
   </div>
-  <div class="wrap footer-bottom muted"><span>© ${new Date().getFullYear()} Calming Audio LLC. All rights reserved.</span><span class="footer-legal"><a href="${APP_PATH}">${esc(APP)}</a> app: <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Support</a></span><span class="footer-legal"><a href="/moonhum/">Moonhum</a> app: <a href="/moonhum/privacy/">Privacy</a> · <a href="/moonhum/support/">Support</a></span><span class="footer-legal">Beam app: <a href="/beam/privacy/">Privacy</a> · <a href="/beam/support/">Support</a></span><span class="footer-legal"><a href="${SC_PATH}">${SC}</a> app: <a href="${SC_SITE}/privacy">Privacy</a> · <a href="${SC_SITE}/terms">Terms</a> · <a href="${SC_SITE}/support">Support</a></span></div>
+  <div class="wrap footer-bottom muted"><span>© ${new Date().getFullYear()} Calming Audio LLC. All rights reserved.</span><span class="footer-legal"><a href="${APP_PATH}">${esc(APP)}</a> app: <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Support</a></span><span class="footer-legal"><a href="/moonhum/">Moonhum</a> app: <a href="/moonhum/privacy/">Privacy</a> · <a href="/moonhum/support/">Support</a></span><span class="footer-legal">Beam app: <a href="/beam/privacy/">Privacy</a> · <a href="/beam/support/">Support</a></span><span class="footer-legal">Pedometer Advanced app: <a href="/pedometer/privacy/">Privacy</a> · <a href="/pedometer/support/">Support</a></span><span class="footer-legal"><a href="${SC_PATH}">${SC}</a> app: <a href="${SC_SITE}/privacy">Privacy</a> · <a href="${SC_SITE}/terms">Terms</a> · <a href="${SC_SITE}/support">Support</a></span></div>
 </footer>`;
 }
 
@@ -1111,6 +1111,108 @@ ${links}
   <li><strong>Leave home didn’t turn my TVs off:</strong> ${BM} reaches TVs over your Wi-Fi. If iOS notices you left after your phone lost Wi-Fi, the TVs can’t be reached. Try the CarPlay or Bluetooth Shortcut on the Leave home screen; it runs while you’re still home.</li>
   <li><strong>Watch it:</strong> on Roku, ${BM} searches every app at once. On other TVs, ${BM} opens the app; move to its search box with the remote and tap <strong>Type it</strong>.</li>
 </ul>`, bmOpts);
+
+  // Pedometer Advanced: Calming Audio's step counter (Apple Health, badges, journeys, Friends, WHOOP; paid Pro).
+  // The app, App Store Connect and the WHOOP developer app link to /pedometer/privacy/ and /pedometer/support/,
+  // so keep the paths. Keep this policy in step with the app (Apple Health data stays on the phone).
+  const PA = "Pedometer Advanced";
+  const paLinks = `<p class="legal-links"><a href="/pedometer/privacy/">Privacy Policy</a> · <a href="/pedometer/support/">Support</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a></p>`;
+  const paOpts = { app: PA, links: paLinks, category: "HealthApplication" };
+  legal("pedometer/privacy", `${PA} Privacy Policy`, `${PA} by Calming Audio counts your steps and stairs from Apple Health. Your Health data stays on your iPhone. No ads, never sold, never used for advertising.`, "2026-11-28", `
+<p>${PA} is a step-counting app by Calming Audio LLC (“we”, “us”). This policy explains what information the app uses, why, and the choices you have.</p>
+
+<h2>The short version</h2>
+<ul>
+  <li>Your Apple Health data (steps, stairs, distance, workouts, routes, heart rate and weight) stays on your iPhone. We read it to show your progress; we don’t upload it.</li>
+  <li>We back up your <em>progress</em> (badges, XP, streak freezes, journeys and settings) to your account so it follows you to a new phone.</li>
+  <li>If you use Friends, your display name, avatar and daily step totals are shared with the friends you add.</li>
+  <li>No ads. We never sell your data, and Health data is never used for advertising or marketing.</li>
+</ul>
+
+<h2>Apple Health data (on your iPhone)</h2>
+<p>With your permission, ${PA} reads step count, walking and running distance, flights climbed, active energy, workouts and workout routes, heart rate during workouts, and body weight from Apple Health. It writes workouts you record (with GPS routes) and weigh-ins you log back to Apple Health. This data is processed on your iPhone to show your stats, charts, badges, quests, journeys and widgets. <strong>We don’t upload your Apple Health data to our servers</strong>, with one exception you control: if you use Friends, your daily step totals are shared (see below).</p>
+<p>Health data is never used for advertising, marketing or data mining, and is never sold or shared with data brokers.</p>
+
+<h2>Motion and location</h2>
+<p>${PA} uses your iPhone’s motion sensor to count steps live while the app is open. When you record a GPS workout, it uses your location (including in the background while recording) to draw your route. Routes are saved to Apple Health on your iPhone and aren’t uploaded to us.</p>
+
+<h2>Your account</h2>
+<p>You sign in with Apple, Google or an email code. Sign-in is provided by Clerk, which stores your email address, name (if you share it) and sign-in identifiers so you can access your account. If you use Sign in with Apple’s “Hide My Email”, we only see a private relay address.</p>
+
+<h2>Progress backup</h2>
+<p>To keep your progress when you change phones, we store a small backup in your account (with Clerk): unlocked badges, XP, quests completed, your Streak Freeze balance, your current journey, monthly challenges completed, and settings such as your step goals and units. It doesn’t include your Health data.</p>
+
+<h2>Friends and weekly leagues (optional)</h2>
+<p>If you use Friends, we store a profile (display name, emoji avatar and a friend code) and your daily step totals for the last 8 days in our database, hosted by Supabase. Your step totals are visible only to you and to people you add as friends, who can see your name, avatar and weekly totals on the leaderboard. You can remove friends at any time.</p>
+
+<h2>WHOOP (optional)</h2>
+<p>If you connect WHOOP, you sign in on WHOOP’s own page and choose what to share. ${PA} then reads your recovery, strain, heart rate variability, resting heart rate and sleep performance from WHOOP to show them and suggest a recovery-adjusted step goal. WHOOP access tokens are kept in your iPhone’s secure storage. A small server we run swaps WHOOP’s sign-in code for those tokens; it doesn’t store your WHOOP data. You can disconnect WHOOP in Settings at any time.</p>
+
+<h2>Purchases</h2>
+<p>Subscriptions are processed by Apple. We never receive your payment details. To know whether you have ${PA} Pro, we use RevenueCat, which receives your purchase history and an app user ID linked to your account.</p>
+
+<h2>Crash reports</h2>
+<p>To find and fix bugs we use Sentry, which receives crash and error reports with technical details such as your iPhone model, iOS version, app version and the error itself. Crash reports don’t include your Health data, and sending personal information is turned off.</p>
+
+<h2>Notifications, widgets and Siri</h2>
+<p>Reminders (goal pace, streak saver and the weekly report) are scheduled on your iPhone. Widgets, Control Center and Siri shortcuts read the same numbers the app shows, on your devices.</p>
+
+<h2>Services we use</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th scope="col">Service</th><th scope="col">What it does for us</th><th scope="col">What it receives</th></tr></thead>
+  <tbody>
+    <tr><td>Clerk</td><td>Sign-in, account and progress backup</td><td>Email, name, sign-in identifiers, progress backup</td></tr>
+    <tr><td>Supabase</td><td>Friends and weekly leagues (optional)</td><td>Display name, avatar, friend code, daily step totals</td></tr>
+    <tr><td>RevenueCat</td><td>Knowing what you’ve bought</td><td>Purchase history and an app user ID</td></tr>
+    <tr><td>Sentry</td><td>Crash reporting</td><td>Crash reports with device and app details</td></tr>
+    <tr><td>WHOOP</td><td>Optional integration you choose to connect</td><td>Under WHOOP’s privacy policy</td></tr>
+    <tr><td>Apple</td><td>Health, payments and notifications</td><td>Under Apple’s privacy policy</td></tr>
+  </tbody>
+</table></div>
+<p>We don’t sell or share your information with anyone else, we don’t use it for advertising, and we don’t track you across other companies’ apps or websites.</p>
+
+<h2>How long we keep it</h2>
+<p>We keep your account, backup and Friends data for as long as you have an account. Data on your phone stays until you delete the app. When you delete your account, we delete your account, backup and Friends data within 30 days, except limited records we must keep by law (for example, purchase records Apple keeps).</p>
+
+<h2>Your choices and deleting your information</h2>
+<ul>
+  <li><strong>Delete your account:</strong> in the app, open Settings → Delete account. This removes your account, progress backup and Friends data. Your Apple Health data isn’t affected.</li>
+  <li><strong>Health access:</strong> change what ${PA} can read or write in the Health app → Sharing → Apps.</li>
+  <li><strong>Location, motion and notifications:</strong> change these any time in the iPhone Settings app.</li>
+  <li><strong>WHOOP:</strong> disconnect in ${PA}’s Settings, or remove access from your WHOOP account.</li>
+  <li><strong>Other requests:</strong> to access, correct, export or delete your information, contact us at the address below. Depending on where you live (for example under GDPR or the CCPA), you may have additional rights, and we’ll honor them.</li>
+</ul>
+
+<h2>Security</h2>
+<p>Information is encrypted in transit (HTTPS). Sign-in and WHOOP tokens are kept in your iPhone’s secure storage, and database rules make sure only you and your friends can read your step totals.</p>
+
+<h2>Children</h2>
+<p>${PA} is not directed to children under 13, and we don’t knowingly collect personal information from them.</p>
+
+<h2>Not medical advice</h2>
+<p>${PA} is not a medical device and doesn’t provide medical advice.</p>
+
+<h2>Changes</h2>
+<p>If we change this policy, we’ll update the date at the top, and for significant changes we’ll let you know in the app.</p>
+
+<h2>Contact</h2>
+<p>Calming Audio LLC<br>${mail}</p>`, paOpts);
+
+  legal("pedometer/support", `${PA} Support`, `Get help with ${PA}: step counts from Apple Health, Apple Watch and WHOOP, widgets, Streak Freeze, journeys, Friends, Pro and deleting your account.`, "", `
+<p class="lede">Need help with ${PA}? Email us at ${mail} and we’ll get back to you.</p>
+
+<h2>Common questions</h2>
+<ul>
+  <li><strong>My steps look wrong or are missing:</strong> ${PA} reads Apple Health. Open the Health app → Browse → Steps → Data Sources &amp; Access and check that ${PA} is allowed to read. Health combines your iPhone, Apple Watch and other apps; you can choose which sources count in ${PA} → Settings → Step sources.</li>
+  <li><strong>WHOOP steps:</strong> turn on Apple Health in the WHOOP app (More → Integrations → Apple Health) so WHOOP writes your steps to Health.</li>
+  <li><strong>Add the widget:</strong> touch and hold an empty spot on your Home Screen, tap +, then search for “Pedometer”. For the Lock Screen, touch and hold the Lock Screen and tap Customize.</li>
+  <li><strong>Streak Freeze:</strong> if you miss your goal, a freeze is used automatically the next day so your streak survives. You get more every Monday.</li>
+  <li><strong>Journeys:</strong> pick a journey from Today. Your real daily distance moves you along the route and unlocks a postcard at each stop.</li>
+  <li><strong>Friends:</strong> open Friends &amp; weekly league from Today, share your friend code, and add a friend with theirs.</li>
+  <li><strong>Restore purchases:</strong> open ${PA} → Settings → Restore purchases.</li>
+  <li><strong>Cancel a subscription:</strong> go to your Apple Account’s Subscriptions in the iPhone Settings app.</li>
+  <li><strong>Delete your account:</strong> ${PA} → Settings → Delete account. Your Apple Health data stays on your iPhone.</li>
+</ul>`, paOpts);
 
 }
 
