@@ -1134,7 +1134,7 @@ ${links}
 <p>Health data is never used for advertising, marketing or data mining, and is never sold or shared with data brokers.</p>
 
 <h2>Motion and location</h2>
-<p>${PA} uses your iPhone’s motion sensor to count steps live while the app is open. When you record a GPS workout, it uses your location (including in the background while recording) to draw your route. Routes are saved to Apple Health on your iPhone and aren’t uploaded to us.</p>
+<p>${PA} uses your iPhone’s motion sensor to count steps live while the app is open. When you record a GPS workout, it uses your location (including in the background while recording) to draw your route. Routes are saved to Apple Health on your iPhone and aren’t uploaded to us. If you use <em>Journeys near you</em>, the app reads your approximate location once and searches Apple Maps for nearby places (cities, beaches, parks, lakes and landmarks). That search goes to Apple, not to us, and the journeys it creates are kept on your iPhone and in your progress backup.</p>
 
 <h2>Your account</h2>
 <p>You sign in with Apple, Google or an email code. Sign-in is provided by Clerk, which stores your email address, name (if you share it) and sign-in identifiers so you can access your account. If you use Sign in with Apple’s “Hide My Email”, we only see a private relay address.</p>
@@ -1205,7 +1205,7 @@ ${links}
 <ul>
   <li><strong>My steps look wrong or are missing:</strong> ${PA} reads Apple Health. Open the Health app → Browse → Steps → Data Sources &amp; Access and check that ${PA} is allowed to read. Health combines your iPhone, Apple Watch and other apps; you can choose which sources count in ${PA} → Settings → Step sources.</li>
   <li><strong>WHOOP steps:</strong> turn on Apple Health in the WHOOP app (More → Integrations → Apple Health) so WHOOP writes your steps to Health.</li>
-  <li><strong>Add the widget:</strong> touch and hold an empty spot on your Home Screen, tap +, then search for “Pedometer”. For the Lock Screen, touch and hold the Lock Screen and tap Customize.</li>
+  <li><strong>Add the widget:</strong> touch and hold an empty spot on your Home Screen, tap +, then search for “Pedometer”. For the Lock Screen, touch and hold the Lock Screen and tap Customize.</li>
   <li><strong>Journeys:</strong> pick a journey from Today. Your real daily distance moves you along the route and unlocks a postcard at each stop.</li>
   <li><strong>Friends:</strong> open Friends &amp; weekly league from Today, share your friend code, and add a friend with theirs.</li>
   <li><strong>Restore purchases:</strong> open ${PA} → Settings → Restore purchases.</li>
