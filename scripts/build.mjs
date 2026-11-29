@@ -1124,7 +1124,7 @@ ${links}
 <h2>The short version</h2>
 <ul>
   <li>Your Apple Health data (steps, stairs, distance, workouts, routes, heart rate and weight) stays on your iPhone. We read it to show your progress; we don’t upload it.</li>
-  <li>We back up your <em>progress</em> (badges, XP, streak freezes, journeys and settings) to your account so it follows you to a new phone.</li>
+  <li>We back up your <em>progress</em> (badges, XP, journeys and settings) to your account so it follows you to a new phone.</li>
   <li>If you use Friends, your display name, avatar and daily step totals are shared with the friends you add.</li>
   <li>No ads. We never sell your data, and Health data is never used for advertising or marketing.</li>
 </ul>
@@ -1140,7 +1140,7 @@ ${links}
 <p>You sign in with Apple, Google or an email code. Sign-in is provided by Clerk, which stores your email address, name (if you share it) and sign-in identifiers so you can access your account. If you use Sign in with Apple’s “Hide My Email”, we only see a private relay address.</p>
 
 <h2>Progress backup</h2>
-<p>To keep your progress when you change phones, we store a small backup in your account (with Clerk): unlocked badges, XP, quests completed, your Streak Freeze balance, your current journey, monthly challenges completed, and settings such as your step goals and units. It doesn’t include your Health data.</p>
+<p>To keep your progress when you change phones, we store a small backup in your account (with Clerk): unlocked badges, XP, quests completed, your current journey, monthly challenges completed, and settings such as your step goals and units. It doesn’t include your Health data.</p>
 
 <h2>Friends and weekly leagues (optional)</h2>
 <p>If you use Friends, we store a profile (display name, emoji avatar and a friend code) and your daily step totals for the last 8 days in our database, hosted by Supabase. Your step totals are visible only to you and to people you add as friends, who can see your name, avatar and weekly totals on the leaderboard. You can remove friends at any time.</p>
@@ -1198,15 +1198,14 @@ ${links}
 <h2>Contact</h2>
 <p>Calming Audio LLC<br>${mail}</p>`, paOpts);
 
-  legal("pedometer/support", `${PA} Support`, `Get help with ${PA}: step counts from Apple Health, Apple Watch and WHOOP, widgets, Streak Freeze, journeys, Friends, Pro and deleting your account.`, "", `
+  legal("pedometer/support", `${PA} Support`, `Get help with ${PA}: step counts from Apple Health, Apple Watch and WHOOP, widgets, journeys, Friends, Pro and deleting your account.`, "", `
 <p class="lede">Need help with ${PA}? Email us at ${mail} and we’ll get back to you.</p>
 
 <h2>Common questions</h2>
 <ul>
   <li><strong>My steps look wrong or are missing:</strong> ${PA} reads Apple Health. Open the Health app → Browse → Steps → Data Sources &amp; Access and check that ${PA} is allowed to read. Health combines your iPhone, Apple Watch and other apps; you can choose which sources count in ${PA} → Settings → Step sources.</li>
   <li><strong>WHOOP steps:</strong> turn on Apple Health in the WHOOP app (More → Integrations → Apple Health) so WHOOP writes your steps to Health.</li>
-  <li><strong>Add the widget:</strong> touch and hold an empty spot on your Home Screen, tap +, then search for “Pedometer”. For the Lock Screen, touch and hold the Lock Screen and tap Customize.</li>
-  <li><strong>Streak Freeze:</strong> if you miss your goal, a freeze is used automatically the next day so your streak survives. You get more every Monday.</li>
+  <li><strong>Add the widget:</strong> touch and hold an empty spot on your Home Screen, tap +, then search for “Pedometer”. For the Lock Screen, touch and hold the Lock Screen and tap Customize.</li>
   <li><strong>Journeys:</strong> pick a journey from Today. Your real daily distance moves you along the route and unlocks a postcard at each stop.</li>
   <li><strong>Friends:</strong> open Friends &amp; weekly league from Today, share your friend code, and add a friend with theirs.</li>
   <li><strong>Restore purchases:</strong> open ${PA} → Settings → Restore purchases.</li>
