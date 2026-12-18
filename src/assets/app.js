@@ -107,12 +107,13 @@
     else img.addEventListener("error", swap, { once: true });
   });
 
-  // ---------- lightweight YouTube facade (home feature): poster -> playing ----------
+  // ---------- lightweight YouTube facade (home feature and video pages): poster -> playing ----------
+  // Nothing loads from YouTube until someone presses play, and then only the privacy-enhanced player.
   $$(".lite-yt").forEach((box) => {
     const player = machine(box, "poster", { poster: { play: "playing" } }, (s) => {
       if (s !== "playing") return;
       const f = document.createElement("iframe");
-      f.src = `https://www.youtube.com/embed/${box.dataset.yt}?autoplay=1&rel=0`;
+      f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0`;
       f.title = box.dataset.title || "YouTube video";
       f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
       f.allowFullscreen = true;

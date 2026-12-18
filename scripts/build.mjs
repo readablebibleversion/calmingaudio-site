@@ -1,7 +1,7 @@
 // Builds the static site into dist/ from data/videos.json, categories.json and site.config.json.
 // No dependencies: every page is plain, pre-rendered HTML so search engines see all content and links.
 
-import { readFile, writeFile, mkdir, rm, cp } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rm, cp, readdir, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -24,7 +24,8 @@ const abs = (p) => SITE + p;
 
 // Security policy for every page. GitHub Pages can't send custom headers, so the Content Security Policy goes in a
 // <meta> tag. It only lets the browser run this site's own script (plus the exact inline snippets passed in, by hash),
-// load YouTube players and thumbnails and Google Fonts, and send the contact form to its Google Apps Script endpoint.
+// load the privacy-enhanced YouTube player (only after a click), and send the contact form to its Google Apps Script
+// endpoint. Fonts and video thumbnails are served from this site, so visitors' browsers never contact Google on page load.
 // If you embed something new (another video host, analytics), add its domain here or the browser will block it.
 const JS_FLAG = 'document.documentElement.classList.add("js")'; // the only inline script on normal pages
 const sha256 = (s) => `'sha256-${createHash("sha256").update(s).digest("base64")}'`;
@@ -32,10 +33,10 @@ const securityMeta = (inlineScripts = []) => `<meta http-equiv="Content-Security
   "default-src 'self'",
   // static.cloudflareinsights.com: Cloudflare Web Analytics, which Cloudflare adds to every page itself.
   `script-src 'self' https://static.cloudflareinsights.com ${inlineScripts.map(sha256).join(" ")}`.trim(),
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: https://i.ytimg.com",
-  "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self' data:",
+  "frame-src https://www.youtube-nocookie.com",
   "connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cloudflareinsights.com",
   "form-action 'self' https://script.google.com",
   "base-uri 'self'",
@@ -44,7 +45,9 @@ const securityMeta = (inlineScripts = []) => `<meta http-equiv="Content-Security
 ].join("; ")}">
 <meta name="referrer" content="strict-origin-when-cross-origin">`;
 const ytWatch = (id) => `https://www.youtube.com/watch?v=${id}`;
-const ytEmbed = (id) => `https://www.youtube.com/embed/${id}`;
+const ytEmbed = (id) => `https://www.youtube-nocookie.com/embed/${id}`;
+// YouTube's own thumbnail address. Only for search engines and link previews (structured data, og:image), which
+// fetch it themselves; anything a visitor's browser shows uses localThumb() instead.
 const thumb = (id, q = "hqdefault") => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
 const fmtNum = (n) => new Intl.NumberFormat("en-US").format(n);
 const fmtCompact = (n) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
@@ -91,6 +94,56 @@ const videos = data.videos
 for (const v of videos) for (const c of v.cats) c.videos.push(v);
 const activeCats = compiled.filter((c) => c.videos.length);
 const longform = videos.filter((v) => !v.isShort);
+
+// ---------- thumbnails, served from this site ----------
+// Every thumbnail a visitor sees is downloaded here at build time and served from /thumbs/, so browsing the site never
+// sends visitors' IP addresses to Google. Downloads are kept in .cache/thumbs (cached between deploys) and only new
+// ones are fetched. If a size doesn't exist on YouTube (maxres and sd are missing for some videos), the next smaller
+// one is used; if none can be fetched, a plain placeholder is.
+const THUMB_CACHE = path.join(root, ".cache", "thumbs");
+const THUMB_ORDER = ["maxresdefault", "sddefault", "hqdefault", "mqdefault"];
+const thumbFile = (id, q) => `${id}-${q}.jpg`;
+const haveThumb = new Set();
+{
+  await mkdir(THUMB_CACHE, { recursive: true });
+  for (const f of await readdir(THUMB_CACHE)) if (f.endsWith(".jpg") && (await stat(path.join(THUMB_CACHE, f))).size > 0) haveThumb.add(f);
+  const missingFile = path.join(THUMB_CACHE, "missing.json"); // sizes YouTube doesn't have, so they aren't re-asked every build
+  const missing = new Set(await readFile(missingFile, "utf8").then(JSON.parse, () => []));
+  const featuredId = (videos.find((v) => v.id === config.featuredVideoId) || longform[0])?.id;
+  const want = [];
+  for (const v of videos) {
+    for (const q of ["mqdefault", "hqdefault", "sddefault", ...(v.id === featuredId ? ["maxresdefault"] : [])]) {
+      const f = thumbFile(v.id, q);
+      if (!haveThumb.has(f) && !missing.has(f)) want.push([v.id, q, f]);
+    }
+  }
+  let fetched = 0, failed = 0;
+  const worker = async () => {
+    for (let job; (job = want.shift()); ) {
+      const [id, q, f] = job;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const res = await fetch(`https://i.ytimg.com/vi/${id}/${q}.jpg`);
+          if (res.status === 404) { missing.add(f); break; }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          await writeFile(path.join(THUMB_CACHE, f), Buffer.from(await res.arrayBuffer()));
+          haveThumb.add(f); fetched++;
+          break;
+        } catch (err) {
+          if (attempt === 3) { failed++; console.warn(`Thumbnail ${f}: ${err.message}`); }
+        }
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 12 }, worker));
+  await writeFile(missingFile, JSON.stringify([...missing].sort()));
+  console.log(`Thumbnails: ${fetched} downloaded, ${haveThumb.size} available${failed ? `, ${failed} failed` : ""}`);
+}
+// The local address of the best thumbnail we have at or below the size asked for.
+function localThumb(id, q = "hqdefault") {
+  const f = THUMB_ORDER.slice(THUMB_ORDER.indexOf(q)).map((s) => thumbFile(id, s)).find((name) => haveThumb.has(name));
+  return f ? `/thumbs/${f}` : "/assets/thumb-placeholder.svg";
+}
 const totalHours = Math.round(videos.reduce((a, v) => a + (v.durationSeconds || 0), 0) / 3600);
 const firstYear = Math.min(...videos.map((v) => (v.publishedAt ? new Date(v.publishedAt).getFullYear() : 9999)));
 const uncategorized = longform.filter((v) => !v.cats.length);
@@ -258,10 +311,8 @@ ${img ? `<meta name="twitter:image" content="${esc(img)}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${esc(config.siteName)}: new videos" href="/feed.xml">
 <link rel="alternate" type="text/plain" title="LLM-friendly site summary" href="/llms.txt">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/styles.css?v=${BUILD}">
 ${head}
 ${ld.map(jsonLd).join("\n")}
@@ -285,7 +336,7 @@ function card(v, i = 0, { showCat = true } = {}) {
   const cats = v.cats.map((x) => x.slug).join(" ");
   return `<article class="card${v.isShort ? " card-short" : ""}" data-reveal style="--i:${i % 8}" data-cats="${cats}" data-title="${esc(v.title.toLowerCase())}" data-date="${v.publishedAt ? Date.parse(v.publishedAt) : 0}" data-dur="${v.durationSeconds || 0}" data-views="${v.viewCount || 0}">
   <a class="card-media" href="${v.url}" tabindex="-1" aria-hidden="true">
-    <img src="${thumb(v.id, "mqdefault")}" srcset="${thumb(v.id, "mqdefault")} 320w, ${thumb(v.id, "hqdefault")} 480w" sizes="(max-width: 640px) 92vw, 360px" width="320" height="180" loading="lazy" decoding="async" alt="${esc(v.title)}">
+    <img src="${localThumb(v.id, "mqdefault")}" srcset="${localThumb(v.id, "mqdefault")} 320w, ${localThumb(v.id, "hqdefault")} 480w" sizes="(max-width: 640px) 92vw, 360px" width="320" height="180" loading="lazy" decoding="async" alt="${esc(v.title)}">
     ${v.durationSeconds ? `<span class="badge">${fmtDuration(v.durationSeconds)}</span>` : ""}
     <span class="card-play">${icons.play}</span>
   </a>
@@ -305,7 +356,7 @@ const grid = (list, opts) => `<div class="grid" data-grid>${list.map((v, i) => c
 function catTile(c, i) {
   const sample = c.videos.slice(0, 3);
   return `<a class="cat-tile" href="/category/${c.slug}/" data-reveal data-glow style="--i:${i % 6}">
-  <span class="cat-thumbs" aria-hidden="true">${sample.map((v) => `<img src="${thumb(v.id, "mqdefault")}" alt="" loading="lazy" width="320" height="180">`).join("")}</span>
+  <span class="cat-thumbs" aria-hidden="true">${sample.map((v) => `<img src="${localThumb(v.id, "mqdefault")}" alt="" loading="lazy" width="320" height="180">`).join("")}</span>
   <span class="cat-icon" aria-hidden="true">${c.icon || "◦"}</span>
   <span class="cat-name">${esc(c.name)}</span>
   <span class="cat-desc">${esc(c.description)}</span>
@@ -390,7 +441,7 @@ const page = (pathname, html) => pages.push([pathname, html]);
     <div class="section-head" data-reveal><p class="eyebrow">Newest soundscape</p><h2>Latest upload</h2></div>
     <article class="feature" data-reveal>
       <div class="feature-media lite-yt" data-yt="${featured.id}" data-title="${esc(featured.title)}">
-        <img src="${thumb(featured.id, "maxresdefault")}" data-fallback="${thumb(featured.id, "hqdefault")}" alt="${esc(featured.title)}" width="1280" height="720" fetchpriority="high">
+        <img src="${localThumb(featured.id, "maxresdefault")}" alt="${esc(featured.title)}" width="1280" height="720" fetchpriority="high">
         <button class="lite-play" type="button" aria-label="Play ${esc(featured.title)}">${icons.play}</button>
       </div>
       <div class="feature-copy">
@@ -572,11 +623,12 @@ for (const v of videos) {
     ld: [videoLd, webPage("WebPage", v.title, desc, v.url, { primaryImageOfPage: thumb(v.id, "hqdefault"), mainEntity: { "@id": abs(v.url) + "#video" }, ...(v.publishedAt && { datePublished: isoDate(v.publishedAt) }) }), breadcrumbLd(crumbs)],
     bodyClass: "watch",
     body: `<section class="watch-hero">
-  <div class="ambient" aria-hidden="true" style="background-image:url('${thumb(v.id, "mqdefault")}')"></div>
+  <div class="ambient" aria-hidden="true" style="background-image:url('${localThumb(v.id, "mqdefault")}')"></div>
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>${main ? `<a href="/category/${main.slug}/">${esc(main.name)}</a><span>/</span>` : ""}<span aria-current="page">${esc(v.title)}</span></nav>
-    <div class="player${v.isShort ? " player-short" : ""}" data-reveal>
-      <iframe src="${ytEmbed(v.id)}?rel=0&amp;modestbranding=1" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="player lite-yt${v.isShort ? " player-short" : ""}" data-reveal data-yt="${v.id}" data-title="${esc(v.title)}">
+      <img src="${localThumb(v.id, "sddefault")}" alt="${esc(v.title)}" width="640" height="480" fetchpriority="high">
+      <button class="lite-play" type="button" aria-label="Play ${esc(v.title)}">${icons.play}</button>
     </div>
     <div class="watch-info">
       <div class="watch-main">
@@ -1225,6 +1277,8 @@ const notFound = layout({
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await cp(path.join(root, "src", "assets"), path.join(out, "assets"), { recursive: true });
+await mkdir(path.join(out, "thumbs"), { recursive: true });
+for (const f of haveThumb) await cp(path.join(THUMB_CACHE, f), path.join(out, "thumbs", f));
 for (const [p, html] of pages) {
   const dir = path.join(out, p);
   await mkdir(dir, { recursive: true });

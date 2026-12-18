@@ -40,6 +40,14 @@ jobs:
           git add data/videos.json
           git diff --cached --quiet || (git commit -m "Update video list" && git push)
 
+      # Video thumbnails are downloaded at build time and served from the site (no Google requests from visitors).
+      # Keeping them between runs means each build only fetches thumbnails for new videos.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .cache/thumbs
+          key: thumbs-${{ hashFiles('data/videos.json') }}
+          restore-keys: thumbs-
+
       - name: Build site
         run: npm run build
         env:
