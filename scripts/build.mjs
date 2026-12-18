@@ -274,6 +274,17 @@ function footer() {
 </footer>`;
 }
 
+// Apple's Smart App Banner: Safari on iPhone shows a small "Get" bar for one app at the top of the page.
+// Moonhum and SkyCalm pages promote their own app; Beam and Pedometer pages show none (their pages are only support and
+// privacy); every other page promotes Sleep Globes once it's on the App Store.
+const appIdFrom = (url) => (url || "").match(/\/id(\d+)/)?.[1] || "";
+function smartBannerAppId(pathname) {
+  if (pathname.startsWith("/moonhum/")) return appIdFrom(config.moonhum?.appStoreUrl);
+  if (pathname.startsWith("/skycalm/")) return appIdFrom(config.skycalm?.appStoreUrl);
+  if (pathname.startsWith("/beam/") || pathname.startsWith("/pedometer/")) return "";
+  return appIdFrom(config.app?.appStoreUrl);
+}
+
 function layout({ title, description, pathname, body, active, head = "", ld = [], ogImage, ogImageAlt, ogImageWidth = 480, ogImageHeight = 360, ogType = "website", bodyClass = "", noindex = false }) {
   const canonical = abs(pathname);
   const fullTitle = pathname === "/" ? `${config.siteName}: ${config.tagline}` : `${title} | ${config.siteName}`;
@@ -311,7 +322,7 @@ ${img ? `<meta name="twitter:image" content="${esc(img)}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${esc(config.siteName)}: new videos" href="/feed.xml">
 <link rel="alternate" type="text/plain" title="LLM-friendly site summary" href="/llms.txt">
-<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+${smartBannerAppId(pathname) ? `<meta name="apple-itunes-app" content="app-id=${smartBannerAppId(pathname)}">\n` : ""}<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/styles.css?v=${BUILD}">
 ${head}
